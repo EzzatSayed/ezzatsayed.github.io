@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en"><head><meta name="color-scheme" content="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>By Ezzat | Design, motion and UI</title><link rel="icon" href="data:,"><style id="page-css">*{box-sizing:border-box}html{-webkit-text-size-adjust:100%} body{margin:0} :root{--ds-page:#fdfcfb;--ds-ink:#4d3533;--ds-ink-2:rgba(77,53,51,.7);--ds-ink-4:rgba(77,53,51,.2);--ds-hairline:rgba(77,53,51,.1);--ds-teal:#73a89a;--ds-raised:#f6f2ef} .site-page{padding:24px;width:100%;max-width:1040px;display:flex;flex-direction:column;gap:48px;margin:auto;font:14px/24px system-ui,sans-serif;color:var(--ds-ink)} .site-page[lang=ar]{font-family:'Plex Arabic',system-ui,sans-serif} .site-page>*{min-width:0} .site-page :focus-visible{outline:2px solid var(--ds-ink);outline-offset:2px} .site-note{margin:0;color:var(--ds-ink-2);max-width:72ch} .site-inline-link{color:inherit;text-underline-offset:.2em} @media(min-width:720px){.site-page{padding:36px}}
+html, body, #root { margin: 0; min-height: 100%; }
+body { background: var(--ds-page); }
+
+/* By Ezzat — page styles, all prefixed be- */
+
+.be-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--ds-hairline);
+}
+.be-mark {
+    font-family: Georgia, serif;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ds-ink);
+}
+.be-where {
+    font-size: 12px;
+    color: var(--ds-ink-2);
+    letter-spacing: 0.01em;
+}
+
+.be-hero { padding: 44px 0 32px; }
+.be-title {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(34px, 6.4vw, 56px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    color: var(--ds-ink);
+    max-width: 16ch;
+}
+.be-lede {
+    margin: 22px 0 0;
+    max-width: 58ch;
+    font-size: 16px;
+    line-height: 1.62;
+    color: var(--ds-ink-2);
+}
+.be-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.be-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--ds-ink);
+    color: var(--ds-page);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.be-btn-quiet {
+    background: transparent;
+    color: var(--ds-ink);
+    box-shadow: inset 0 0 0 1px var(--ds-ink-4);
+}
+.be-btn:hover { opacity: 0.9; }
+
+.be-lead { margin: 34px 0 0; }
+.be-lead img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 20px;
+}
+.be-lead figcaption {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--ds-ink-2);
+}
+
+.be-block { padding: 44px 0 0; }
+.be-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ds-ink-2);
+}
+.be-label-light { color: rgba(255, 255, 255, 0.62); }
+
+.be-services {
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--ds-hairline);
+}
+.be-services li {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--ds-hairline);
+}
+.be-service-name {
+    font-family: Georgia, serif;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    color: var(--ds-ink);
+}
+.be-service-detail { font-size: 14px; line-height: 1.55; color: var(--ds-ink-2); }
+
+.be-block-head { display: flex; flex-direction: column; gap: 10px; }
+.be-note { margin: 0; max-width: 56ch; font-size: 14px; line-height: 1.6; color: var(--ds-ink-2); }
+
+.be-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px 24px;
+    margin-top: 24px;
+}
+.be-card { display: block; text-decoration: none; color: inherit; }
+.be-frame {
+    display: block;
+    aspect-ratio: 8 / 5;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--ds-raised);
+}
+.be-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 320ms ease;
+}
+.be-card:hover .be-frame img { transform: scale(1.03); }
+.be-card-text { display: block; margin-top: 12px; }
+.be-card-title {
+    display: block;
+    font-family: Georgia, serif;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    color: var(--ds-ink);
+}
+.be-card:hover .be-card-title { text-decoration: underline; text-underline-offset: 3px; }
+.be-card-meta { display: block; margin-top: 3px; font-size: 14px; line-height: 1.5; color: var(--ds-ink-2); }
+.be-card-tag {
+    display: block;
+    margin-top: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ds-teal);
+}
+
+.be-posters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+}
+.be-poster { display: block; text-decoration: none; color: inherit; }
+.be-poster img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+    border-radius: 14px;
+    background: var(--ds-raised);
+    transition: transform 320ms ease;
+}
+.be-poster:hover img { transform: scale(1.02); }
+.be-poster .be-card-title { margin-top: 10px; font-size: 17px; }
+
+.be-reel {
+    margin: 52px -24px 0;
+    padding: 32px 24px;
+    background: var(--ds-raised);
+}
+.be-h2 {
+    margin: 12px 0 0;
+    font-family: Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(24px, 4vw, 32px);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--ds-ink);
+}
+.be-reel-text p { margin: 12px 0 0; max-width: 52ch; font-size: 14px; line-height: 1.6; color: var(--ds-ink-2); }
+.be-reel-frames {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 22px;
+}
+.be-reel-frames img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.be-also { margin: 12px 0 0; max-width: 62ch; font-size: 15px; line-height: 1.62; color: var(--ds-ink-2); }
+
+.be-contact {
+    margin: 52px -24px -24px;
+    padding: 40px 24px 44px;
+    background: var(--ds-ink);
+}
+.be-contact-title {
+    margin: 14px 0 0;
+    font-family: Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(26px, 5vw, 40px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: #fff;
+    max-width: 18ch;
+}
+.be-contact-mail {
+    display: inline-block;
+    margin-top: 22px;
+    font-size: clamp(17px, 3.2vw, 24px);
+    font-weight: 600;
+    color: #fff;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+    padding-bottom: 2px;
+    overflow-wrap: anywhere;
+}
+.be-contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin-top: 26px;
+}
+.be-contact-links a {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.78);
+    text-decoration: none;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+}
+.be-contact-links a:hover { color: #fff; }
+
+@media (min-width: 720px) {
+    .be-services li { grid-template-columns: 220px 1fr; gap: 24px; align-items: baseline; padding: 18px 0; }
+    .be-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 28px; }
+    .be-posters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 640px; }
+    .be-block-head { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 32px; }
+    .be-reel { margin-inline: -36px; padding: 44px 36px; }
+    .be-contact { margin-inline: -36px; margin-bottom: -36px; padding: 56px 36px 60px; }
+}
+
+@media (min-width: 960px) {
+    .be-reel { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+    .be-reel-frames { margin-top: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .be-reel-frames img:first-child { grid-column: span 2; aspect-ratio: 16 / 9; }
+}
+
+.be-feature {
+    margin: 44px -24px 0;
+    padding: 32px 24px;
+    background: var(--ds-raised);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+}
+.be-feature-text p { margin: 12px 0 0; max-width: 54ch; font-size: 14px; line-height: 1.6; color: var(--ds-ink-2); }
+.be-feature-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 18px; }
+.be-feature-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ds-ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--ds-ink-4);
+}
+.be-feature-links a:hover { border-bottom-color: var(--ds-ink); }
+.be-feature-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.be-feature-shots img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(77, 53, 51, 0.12);
+}
+
+@media (min-width: 720px) {
+    .be-feature { margin-inline: -36px; padding: 44px 36px; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; }
+    .be-feature-shots { max-width: 420px; justify-self: end; }
+}
+
+@media (max-width: 719px) {
+    .be-hero { padding-top: 16px; }
+}
+</style></head><body><div id="root"><main class="site-page" dir="auto"><div class="be-top"><span class="be-mark">By Ezzat</span><span class="be-where">Tripoli, Lebanon · open to remote work</span></div><section class="be-hero"><h1 class="be-title">Design, motion and interfaces. Arabic first.</h1><p class="be-lede">I am Ezzat El Sayed, a self-taught designer and editor. I make brand identities, motion graphics and app interfaces for Arabic-speaking audiences, and I build the web versions of them myself.</p><div class="be-actions"><a class="be-btn" href="mailto:Ezzatt.sayed@gmail.com" rel="noopener noreferrer" target="_blank">Ezzatt.sayed@gmail.com</a><a class="be-btn be-btn-quiet" href="tel:+96170412082" rel="noopener noreferrer" target="_blank">+961 70 412 082</a></div></section><figure class="be-lead"><img alt="Tarab, an Arabic music app: three player screens over a violet gradient" data-page-asset="PAGE_ASSET_0_END"/><figcaption>Tarab, 2026. Player screens and the motion that goes with them.</figcaption></figure><section class="be-block"><div class="be-label">What I do</div><ul class="be-services"><li><span class="be-service-name">Brand and graphic design</span><span class="be-service-detail">Identities, logo systems, posters and social templates. Illustrator and Photoshop.</span></li><li><span class="be-service-name">Motion graphics</span><span class="be-service-detail">Logo reveals, kinetic type, product ads and transitions. After Effects.</span></li><li><span class="be-service-name">UI and UX, Arabic first</span><span class="be-service-detail">App interfaces and flows built right to left, with Latin numerals and French terms handled properly.</span></li><li><span class="be-service-name">Web and video</span><span class="be-service-detail">Interfaces in React and TypeScript, and edits in Premiere: long lessons and short social cuts.</span></li></ul></section><section class="be-block" id="work"><div class="be-block-head"><div class="be-label">Selected work</div><p class="be-note">Every project here is my own concept work, made in 2026 to learn the craft and to show it. None of it was made for a paying client.</p></div><div class="be-grid"><a class="be-card" href="https://www.behance.net/gallery/259384215/tarab" rel="noopener noreferrer" target="_blank"><span class="be-frame"><img alt="Tarab" data-page-asset="PAGE_ASSET_0_END" style="object-position: 50% 50%;"/></span><span class="be-card-text"><span class="be-card-title">Tarab</span><span class="be-card-meta">Arabic music app. Interface, motion and the player screen.</span><span class="be-card-tag">UI · motion</span></span></a><a class="be-card" href="https://www.behance.net/gallery/259377843/darsi" rel="noopener noreferrer" target="_blank"><span class="be-frame"><img alt="Darsi" data-page-asset="PAGE_ASSET_1_END" style="object-position: 50% 50%;"/></span><span class="be-card-text"><span class="be-card-title">Darsi</span><span class="be-card-meta">Study app for Arabic-speaking students. Five screens, right to left.</span><span class="be-card-tag">UI · UX</span></span></a><a class="be-card" href="https://www.behance.net/gallery/259377989/aquapulse" rel="noopener noreferrer" target="_blank"><span class="be-frame"><img alt="AquaPulse" data-page-asset="PAGE_ASSET_2_END" style="object-position: 50% 50%;"/></span><span class="be-card-text"><span class="be-card-title">AquaPulse</span><span class="be-card-meta">Smart water bottle. Brand, ad and the companion app.</span><span class="be-card-tag">Brand · UI</span></span></a><a class="be-card" href="https://www.behance.net/gallery/259376741/jeeb" rel="noopener noreferrer" target="_blank"><span class="be-frame"><img alt="jeeb" data-page-asset="PAGE_ASSET_3_END" style="object-position: 50% 50%;"/></span><span class="be-card-text"><span class="be-card-title">jeeb</span><span class="be-card-meta">Personal finance app. Quiet layout, one number per screen.</span><span class="be-card-tag">UI</span></span></a><a class="be-card" href="https://www.behance.net/gallery/259385109/zaytouna" rel="noopener noreferrer" target="_blank"><span class="be-frame"><img alt="Zaytouna" data-page-asset="PAGE_ASSET_4_END" style="object-position: 50% 50%;"/></span><span class="be-card-text"><span class="be-card-title">Zaytouna</span><span class="be-card-meta">Olive oil identity. Label, palette and type.</span><span class="be-card-tag">Brand</span></span></a><a class="be-card" href="https://www.behance.net/gallery/259385247/rahla" rel="noopener noreferrer" target="_blank"><span class="be-frame"><img alt="Rahla" data-page-asset="PAGE_ASSET_5_END" style="object-position: 50% 50%;"/></span><span class="be-card-text"><span class="be-card-title">Rahla</span><span class="be-card-meta">Trip planner for Arabic speakers. Itinerary and map screens.</span><span class="be-card-tag">UI · UX</span></span></a><a class="be-card" href="https://www.behance.net/gallery/259376793/layali" rel="noopener noreferrer" target="_blank"><span class="be-frame"><img alt="Layali Fest" data-page-asset="PAGE_ASSET_6_END" style="object-position: 50% 50%;"/></span><span class="be-card-text"><span class="be-card-title">Layali Fest</span><span class="be-card-meta">Poster series for a three-night music festival.</span><span class="be-card-tag">Graphic</span></span></a></div></section><section class="be-feature"><div class="be-feature-text"><div class="be-label">Featured build</div><h2 class="be-h2">Khatwa, an Arabic maths tutor for the Bac.</h2><p>Seven lessons, exercises generated by a maths engine, and a corrector that names the mistake instead of only marking it wrong. I designed the interface and built the app in React and TypeScript: no server, no account, no tracking.</p><p class="be-feature-links"><a href="https://files.instinct.com/a3y2w5pe99ae-khatwa-ai-maths-tutor-for-the" rel="noopener noreferrer" target="_blank">Open the app</a><a href="https://www.behance.net/gallery/259895711/khatwa" rel="noopener noreferrer" target="_blank">Case study</a></p></div><div class="be-feature-shots"><img alt="Khatwa home screen: seven Bac lessons to pick from" data-page-asset="PAGE_ASSET_7_END"/><img alt="Khatwa naming two mistakes in a student's derivative answer" data-page-asset="PAGE_ASSET_8_END"/></div></section><section class="be-block"><div class="be-label">Social and ads</div><div class="be-posters"><a class="be-poster" href="https://www.behance.net/gallery/259384967/minaroasters" rel="noopener noreferrer" target="_blank"><img alt="Mina Roasters" data-page-asset="PAGE_ASSET_9_END"/><span class="be-card-title">Mina Roasters</span><span class="be-card-meta">Arabic coffee ad. Type set over the cup, motion on the steam.</span></a><a class="be-poster" href="https://www.behance.net/gallery/259384303/sayf" rel="noopener noreferrer" target="_blank"><img alt="Sayf Ice Cream" data-page-asset="PAGE_ASSET_10_END"/><span class="be-card-title">Sayf Ice Cream</span><span class="be-card-meta">Kinetic-type ad. The word does the work.</span></a></div></section><section class="be-reel"><div class="be-reel-text"><div class="be-label">Reel</div><h2 class="be-h2">Thirty seconds of the work above.</h2><p>Motion, type and app screens cut to a beat. Two versions, horizontal and vertical, so it drops into a job email either way.</p></div><div class="be-reel-frames"><img alt="Frame from the Mina Roasters coffee ad" data-page-asset="PAGE_ASSET_9_END"/><img alt="Frame from the Tarab music app motion" data-page-asset="PAGE_ASSET_0_END"/><img alt="Frame from the AquaPulse product ad" data-page-asset="PAGE_ASSET_2_END"/></div></section><section class="be-block"><div class="be-label">Also</div><p class="be-also">I run <a class="site-inline-link" href="https://youtube.com/@mathsbila3o2de" rel="noopener noreferrer" target="_blank">Maths بلا عقدة</a>, an Arabic maths channel for the Lebanese Bac: 70 lessons so far, all written, recorded, edited and published here. The channel page shows how the lessons are built.</p></section><section class="be-contact"><div class="be-contact-inner"><div class="be-label be-label-light">Work with me</div><h2 class="be-contact-title">Tell me what you need made.</h2><a class="be-contact-mail" href="mailto:Ezzatt.sayed@gmail.com" rel="noopener noreferrer" target="_blank">Ezzatt.sayed@gmail.com</a><div class="be-contact-links"><a href="tel:+96170412082" rel="noopener noreferrer" target="_blank">+961 70 412 082</a><a href="https://www.behance.net/ezzatelsayed" rel="noopener noreferrer" target="_blank">Behance</a><a href="https://youtube.com/@mathsbila3o2de" rel="noopener noreferrer" target="_blank">YouTube</a></div></div></section><footer class="site-note">Concept work, 2026. No client projects yet, and no testimonials on this page.</footer></main></div><script src="assets-1.js"></script><script src="assets-2.js"></script><script src="assets-3.js"></script><script src="assets-4.js"></script><script>(()=>{const assets=JSON.parse(globalThis.pageParts.join(''));const replace=s=>s.replace(/PAGE_ASSET_(\d+)_END/g,(_,i)=>assets[Number(i)]);const sheet=document.getElementById('page-css');sheet.textContent=replace(sheet.textContent);for(const img of document.querySelectorAll('img[data-page-asset]')){img.src=replace(img.dataset.pageAsset);img.removeAttribute('data-page-asset');}})();</script></body></html>
