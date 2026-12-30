@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Film + read</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overscroll-behavior:none;overflow:hidden}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:0}
+#cam.mirrored{transform:scaleX(-1)}
+
+/* top third: the script, scrolling over the camera */
+#strip{position:fixed;left:0;right:0;top:0;height:34vh;overflow:hidden;z-index:2;
+  background:linear-gradient(180deg,rgba(0,0,0,.80),rgba(0,0,0,.66) 72%,rgba(0,0,0,.34));
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 8%,#000 88%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0,#000 8%,#000 88%,transparent 100%);
+  user-select:none;-webkit-user-select:none}
+#script{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);padding:0 5vw;will-change:transform;
+  font-size:clamp(21px,6.1vw,40px);line-height:1.34;font-weight:700;letter-spacing:.1px;
+  color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.9)}
+#script h2{font-size:.62em;letter-spacing:.16em;text-transform:uppercase;color:#5ee0c0;margin:1.1em 0 .4em;font-weight:800}
+#script h2:first-child{margin-top:.7em}
+#script p{margin:0 0 .8em}
+.tick{position:fixed;top:13vh;width:14px;height:3px;background:rgba(94,224,192,.75);z-index:3;pointer-events:none;border-radius:2px}
+#tickL{left:0}#tickR{right:0}
+
+/* countdown */
+#countdown{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:6;
+  font-size:26vw;font-weight:800;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.9);pointer-events:none;background:rgba(0,0,0,.18)}
+#countdown[hidden]{display:none}
+
+/* message / error panel */
+#msg{position:fixed;left:16px;right:16px;top:38vh;z-index:7;background:rgba(18,18,22,.98);border:1px solid #34343c;
+  border-radius:14px;padding:16px 16px 14px;font-size:15px;line-height:1.45}
+#msg[hidden]{display:none}
+#msg b{display:block;font-size:17px;margin-bottom:6px}
+#msg button{margin-top:12px;width:100%}
+
+/* hud */
+#hud{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.84) 26%,rgba(0,0,0,.94));
+  display:flex;flex-direction:column;gap:6px}
+.row{display:flex;gap:6px;align-items:center}
+button{flex:1;min-height:44px;border:1px solid #3a3a44;background:rgba(26,26,32,.92);color:#fff;border-radius:11px;
+  font-size:15px;font-weight:700;font-family:inherit;padding:0 6px;touch-action:manipulation}
+button:active{background:#2c2c35}
+button.on{background:#0f6b57;border-color:#1a9b7e;color:#eafff9}
+button:disabled{opacity:.4}
+#sections button{font-size:11px;line-height:1.15;min-height:38px;padding:2px 4px}
+#spd{flex:1.05;font-variant-numeric:tabular-nums}
+#rec{flex:2;min-height:58px;font-size:19px;background:#c0182b;border-color:#e0344a;letter-spacing:.02em}
+#rec:active{background:#e0344a}
+#stop{flex:2;min-height:58px;font-size:19px;background:#26262d;border-color:#5a5a66}
+#timer{flex:0 0 auto;font-variant-numeric:tabular-nums;font-size:15px;font-weight:700;color:#ffd7dc;padding:0 4px}
+#timer.live{color:#ff6070}
+#fmt{flex:1;font-size:11px;line-height:1.35;color:#c2c2cc;text-align:left}
+#fmt b{color:#fff;font-weight:700}
+#recstat{display:none;width:10px;height:10px;border-radius:50%;background:#ff2d44;flex:0 0 auto}
+#recstat.live{display:block;animation:pulse 1.1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* result sheet */
+#result{position:fixed;inset:0;z-index:8;background:#08080a;display:flex;flex-direction:column;
+  padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));gap:10px;overflow:auto}
+#result[hidden]{display:none}
+#result h3{margin:0;font-size:17px}
+#result .meta{font-size:13px;color:#c2c2cc;line-height:1.5;white-space:pre-line}
+#result .warn{font-size:13px;line-height:1.5;color:#ffd7a8;border:1px solid #5a4620;background:#241c0c;border-radius:10px;padding:10px}
+#result .warn[hidden]{display:none}
+#result video{width:100%;max-height:46vh;background:#000;border-radius:12px}
+#dl{min-height:58px;font-size:19px;background:#0f6b57;border-color:#1a9b7e;color:#eafff9;flex:none}
+#again{flex:none}
+</style>
+</head>
+<body>
+<video id="cam" autoplay muted playsinline></video>
+
+<div id="strip">
+  <div id="script">
+    <h2>Who I am</h2>
+    <p>Hi. My name is Ezzat El Sayed. I live in Tripoli, in Lebanon. I'm a self-taught designer, developer and content creator, and I've been building my own projects for the last year.</p>
+
+    <h2>What I built</h2>
+    <p>My main project is a YouTube channel called Maths Bila 3o2de. It means maths without a complex. I teach maths for the Lebanese baccalaureate. I write every lesson, I record the voice, I edit the video, and I design all the graphics. There are more than sixty videos on the channel now, and they go up every day.</p>
+    <p>I also built a web platform for the same students. It's called Maths Bac. A student opens it, picks a lesson, and an AI tutor answers their questions step by step. I built the front end, the back end and the AI part myself.</p>
+    <p>And under my design name, By Ezzat, I do motion design and branding for small businesses. Logos, social posts, and short videos.</p>
+
+    <h2>How I work</h2>
+    <p>Everything I do is remote, and nobody manages me. I plan my own week. I set my own deadlines, and I keep them. I've been doing that for a year now, and it's the part I'm most comfortable with.</p>
+    <p>The office work you're hiring for is the same thing. You get a list of tasks. You organise them, you follow up, and you keep the records clean. I already do that for my own projects every day: invoices, client files, reports, spreadsheets.</p>
+    <p>My English isn't perfect. But I write and speak clearly, and I'm used to working with people in other countries and other time zones.</p>
+
+    <h2>Tools</h2>
+    <p>I work in Adobe Illustrator, After Effects, Figma and Android Studio. I taught myself all of them, so I learn new tools fast.</p>
+
+    <h2>Close</h2>
+    <p>I'm looking for a long-term remote role where I can be reliable and grow. I can start immediately, and I'm happy to work the shift you need. Thank you for your time.</p>
+  </div>
+</div>
+<div class="tick" id="tickL"></div>
+<div class="tick" id="tickR"></div>
+<div id="countdown" hidden>3</div>
+
+<div id="msg" hidden>
+  <b id="msgtitle">Camera</b>
+  <span id="msgbody"></span>
+  <button id="retry">Try again</button>
+</div>
+
+<div id="hud">
+  <div class="row" id="sections">
+    <button data-i="0">1 · Who I am</button>
+    <button data-i="1">2 · What I built</button>
+    <button data-i="2">3 · How I work</button>
+    <button data-i="3">4 · Tools</button>
+    <button data-i="4">5 · Close</button>
+  </div>
+  <div class="row">
+    <div id="recstat"></div>
+    <span id="timer">00:00</span>
+    <span id="fmt">checking recording format…</span>
+  </div>
+  <div class="row">
+    <button id="rec">● Record</button>
+    <button id="stop" hidden>■ Stop</button>
+  </div>
+  <div class="row">
+    <button id="play">▶ Script</button>
+    <button id="slower">−</button>
+    <button id="spd">1.0×</button>
+    <button id="faster">+</button>
+    <button id="flip" class="on">⇄</button>
+  </div>
+</div>
+
+<div id="result" hidden>
+  <h3 id="rtitle">Saved take</h3>
+  <video id="rvid" controls playsinline></video>
+  <div class="warn" id="rwarn" hidden></div>
+  <div class="meta" id="rmeta"></div>
+  <button id="dl">⬇ Download to phone</button>
+  <button id="again">Record again</button>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var cam=document.getElementById('cam'),strip=document.getElementById('strip'),scriptEl=document.getElementById('script');
+  var recBtn=document.getElementById('rec'),stopBtn=document.getElementById('stop'),playBtn=document.getElementById('play');
+  var spdBtn=document.getElementById('spd'),timerEl=document.getElementById('timer'),fmtEl=document.getElementById('fmt');
+  var statEl=document.getElementById('recstat'),countEl=document.getElementById('countdown');
+  var msgEl=document.getElementById('msg'),msgTitle=document.getElementById('msgtitle'),msgBody=document.getElementById('msgbody'),retryBtn=document.getElementById('retry');
+  var resultEl=document.getElementById('result'),rvid=document.getElementById('rvid'),rmeta=document.getElementById('rmeta'),rwarn=document.getElementById('rwarn'),dlBtn=document.getElementById('dl'),againBtn=document.getElementById('again');
+  var heads=[].slice.call(document.querySelectorAll('#script h2'));
+  var secBtns=[].slice.call(document.querySelectorAll('#sections button'));
+
+  var BASE=22,mult=1,playing=false,last=0,raf=null,pos=0,wl=null;
+  var stream=null,facing='user',mirror=true,recorder=null,chunks=[],recStart=0,tickTimer=null;
+  var mime='',ext='',blobUrl=null,counting=false,countToken=0,countIv=null;
+
+  /* ---------- which container/codecs can this browser actually record ---------- */
+  /* MP4 is only worth using when the browser can mux H.264 + AAC into it.
+     Some Chrome builds answer yes to bare "video/mp4" but then put VP9/Opus inside
+     the MP4 container, which many sites and phones refuse. So bare "video/mp4" is
+     last, and after recording the file's real codec is read back and shown. */
+  var CANDIDATES=[
+    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+    'video/mp4;codecs="avc1.42E01E,mp4a.40.2"',
+    'video/mp4;codecs=avc1.42001E,mp4a.40.2',
+    'video/mp4;codecs=avc1.4D401F,mp4a.40.2',
+    'video/webm;codecs=vp8,opus',
+    'video/webm;codecs=vp9,opus',
+    'video/webm;codecs=vp8',
+    'video/webm',
+    'video/mp4'
+  ];
+  var support={};
+  function probe(){
+    if(typeof window.MediaRecorder==='undefined')return;
+    for(var i=0;i<CANDIDATES.length;i++){
+      var t=CANDIDATES[i];
+      try{support[t]=!!MediaRecorder.isTypeSupported(t);}catch(e){support[t]=false;}
+    }
+  }
+  function preferredMime(){
+    for(var i=0;i<CANDIDATES.length;i++){if(support[CANDIDATES[i]])return CANDIDATES[i];}
+    return '';
+  }
+  function labelFor(m,codec){
+    var vp=(codec||'').toUpperCase();
+    if(m.indexOf('mp4')>=0){
+      if(vp==='H.264'||vp==='AVC')return 'MP4 · H.264 + AAC';
+      if(vp==='VP9'||vp==='VP8')return 'MP4 · '+(codec)+' (non-standard inside MP4)';
+      return 'MP4';
+    }
+    if(m.indexOf('webm')>=0)return 'WebM · '+(codec?(codec+' + Opus'):'VP8/VP9 + Opus');
+    return m;
+  }
+  function setFormatLine(prefix){
+    var m=mime||preferredMime();
+    if(!m){fmtEl.textContent='No video format available in this browser';return;}
+    fmtEl.innerHTML=prefix+'<b>'+labelFor(m)+'</b> · keep this page open';
+  }
+  function buildRecorder(src){
+    if(typeof window.MediaRecorder==='undefined'||!src)return null;
+    var order=[];
+    var pref=preferredMime();
+    if(pref)order.push(pref);
+    for(var i=0;i<CANDIDATES.length;i++){if(CANDIDATES[i]!==pref&&support[CANDIDATES[i]])order.push(CANDIDATES[i]);}
+    for(var j=0;j<order.length;j++){
+      var t=order[j];
+      try{
+        var r=new MediaRecorder(src,{mimeType:t,videoBitsPerSecond:3000000,audioBitsPerSecond:128000});
+        if(r&&r.state){mime=t;return r;}
+      }catch(e){support[t]=false;}
+    }
+    try{var r2=new MediaRecorder(src);mime=r2.mimeType||'';return r2;}catch(e){return null;}
+  }
+  function extFor(m){return m.indexOf('mp4')>=0?'mp4':'webm';}
+  function detectCodec(blob){
+    return blob.slice(0,262144).arrayBuffer().then(function(ab){
+      var b=new Uint8Array(ab),s='';
+      for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);
+      var has=function(t){return s.indexOf(t)>=0;};
+      if(has('ftyp')){
+        if(has('avc1')||has('avc3'))return 'H.264';
+        if(has('vp09'))return 'VP9';
+        if(has('vp08'))return 'VP8';
+        if(has('av01'))return 'AV1';
+        return 'unknown';
+      }
+      if(has('webm')||has('matroska')){
+        if(has('V_VP9'))return 'VP9';
+        if(has('V_VP8'))return 'VP8';
+        if(has('V_AV1'))return 'AV1';
+        return 'unknown';
+      }
+      return 'unknown';
+    });
+  }
+
+  /* ---------- script scrolling ---------- */
+  function maxScroll(){return Math.max(0,scriptEl.offsetHeight-strip.clientHeight);}
+  function setPlaying(v){
+    playing=v;
+    playBtn.textContent=v?'❚❚ Script':'▶ Script';
+    playBtn.classList.toggle('on',v);
+    last=0;
+    if(v){pos=Math.min(pos,maxScroll());requestAnimationFrame(tick);lockScreen();}
+    else{if(raf)cancelAnimationFrame(raf);raf=null;if(!recorder)unlock();}
+  }
+  function tick(t){
+    if(!playing)return;
+    if(!last){last=t;raf=requestAnimationFrame(tick);return;}
+    var dt=Math.min((t-last)/1000,0.1);last=t;
+    var max=maxScroll();
+    pos+=BASE*mult*dt;
+    if(pos>=max){pos=max;scriptEl.style.transform='translate3d(0,'+(-pos)+'px,0)';setPlaying(false);return;}
+    scriptEl.style.transform='translate3d(0,'+(-Math.round(pos))+'px,0)';
+    raf=requestAnimationFrame(tick);
+  }
+  function setMult(m){
+    mult=Math.max(0.4,Math.min(3,Math.round(m*10)/10));
+    spdBtn.textContent=mult.toFixed(1)+'×';
+  }
+  function goTo(i){
+    var el=heads[i];if(!el)return;
+    setPlaying(false);
+    pos=el.offsetTop-strip.clientHeight*0.10;
+    if(pos<0)pos=0;
+    scriptEl.style.transform='translate3d(0,'+(-Math.round(pos))+'px,0)';
+    secBtns.forEach(function(b,j){b.classList.toggle('on',j===i);});
+  }
+  function lockScreen(){try{if('wakeLock'in navigator&&!wl){navigator.wakeLock.request('screen').then(function(s){wl=s;}).catch(function(){});}}catch(e){}}
+  function unlock(){try{if(wl){wl.release();wl=null;}}catch(e){}}
+
+  /* ---------- camera ---------- */
+  function showMsg(title,body,canRetry){
+    msgTitle.textContent=title;msgBody.textContent=body;
+    retryBtn.hidden=!canRetry;msgEl.hidden=false;
+    window.__rec.error=title+': '+body;
+  }
+  function hideMsg(){msgEl.hidden=true;window.__rec.error='';}
+  function applyMirror(){
+    var m=mirror&&facing==='user';
+    cam.classList.toggle('mirrored',m);
+    document.getElementById('flip').classList.toggle('on',m);
+    window.__rec.mirroredPreview=m;
+  }
+  function stopStream(){
+    if(stream){stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});stream=null;}
+  }
+  function describeStream(s){
+    var v=s.getVideoTracks()[0],a=s.getAudioTracks()[0],st=v?v.getSettings():{};
+    return {video:!!v,audio:!!a,width:st.width||null,height:st.height||null,facing:st.facingMode||facing,label:v?v.label:''};
+  }
+  function openCamera(){
+    hideMsg();
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      showMsg('No camera here','This browser does not give web pages the camera. Open this page in Chrome on your phone.',false);
+      return Promise.resolve(false);
+    }
+    var constraints={video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}},audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}};
+    return navigator.mediaDevices.getUserMedia(constraints).then(function(s){
+      stopStream();stream=s;
+      cam.srcObject=s;
+      var p=cam.play();if(p&&p.catch)p.catch(function(){});
+      applyMirror();
+      var v=s.getVideoTracks()[0];
+      if(v){v.onended=function(){if(recorder)stopRecording();};}
+      window.__rec.stream=describeStream(s);
+      window.__rec.cameraReady=true;
+      recBtn.disabled=!(preferredMime()!=='');
+      return true;
+    }).catch(function(err){
+      window.__rec.cameraReady=false;
+      var n=(err&&err.name)||'';
+      if(n==='NotAllowedError'||n==='SecurityError'){
+        showMsg('Camera blocked','Allow the camera for this page, then tap Try again. In Chrome: tap the lock beside the address, Permissions, Camera, Allow.',true);
+      }else if(n==='NotFoundError'||n==='OverconstrainedError'){
+        showMsg('No camera found','The device gave the page no camera. Close other apps using the camera, then tap Try again.',true);
+      }else{
+        showMsg('Camera did not open','Chrome said: '+(n||'unknown error')+'. Tap Try again, or reload the page.',true);
+      }
+      return false;
+    });
+  }
+
+  /* ---------- framing ----------
+     What he sees in the preview must be what lands in the file. If the camera
+     hands back a frame whose orientation does not match the phone, drawing the
+     raw track would give a sideways or badly framed video, so in that case the
+     camera frame is cropped to the screen shape on a canvas and that is what
+     gets recorded. Only the camera image is drawn: never the script. */
+  var cv=null,ctx=null,drawRaf=null,compVideo=null;
+  function needsCompose(){
+    if(window.__rec&&window.__rec.forceRaw)return false;
+    if(!stream)return false;
+    var t=stream.getVideoTracks()[0];if(!t)return false;
+    var st=t.getSettings?t.getSettings():{};
+    if(!st.width||!st.height)return false;
+    var portrait=window.innerHeight>=window.innerWidth;
+    var trackPortrait=st.height>=st.width;
+    return portrait!==trackPortrait;
+  }
+  function drawFrame(){
+    if(!ctx||!cam)return;
+    var vw=cam.videoWidth,vh=cam.videoHeight;
+    if(!vw||!vh)return;
+    var cw=cv.width,ch=cv.height;
+    var sc=Math.max(cw/vw,ch/vh);
+    var dw=vw*sc,dh=vh*sc;
+    ctx.drawImage(cam,(cw-dw)/2,(ch-dh)/2,dw,dh);
+  }
+  function startCompose(){
+    var portrait=window.innerHeight>=window.innerWidth;
+    cv=document.createElement('canvas');
+    if(portrait){cv.width=720;cv.height=1280;}else{cv.width=1280;cv.height=720;}
+    ctx=cv.getContext('2d',{alpha:false});
+    var loop=function(){drawFrame();drawRaf=requestAnimationFrame(loop);};
+    drawFrame();loop();
+    var cs=cv.captureStream(30);
+    var at=stream.getAudioTracks()[0];
+    if(at)cs.addTrack(at);
+    compVideo=cs;
+    window.__rec.mode='canvas';
+    window.__rec.canvasSize=[cv.width,cv.height];
+    return cs;
+  }
+  function stopCompose(){
+    if(drawRaf)cancelAnimationFrame(drawRaf);
+    drawRaf=null;
+    if(compVideo){
+      compVideo.getVideoTracks().forEach(function(t){try{t.stop();}catch(e){}});
+      compVideo=null;
+    }
+    cv=null;ctx=null;
+  }
+
+  /* ---------- recording ---------- */
+  function two(n){return (n<10?'0':'')+n;}
+  function clock(ms){var s=Math.max(0,Math.floor(ms/1000));return two(Math.floor(s/60))+':'+two(s%60);}
+  function startTimer(){
+    recStart=Date.now();
+    timerEl.classList.add('live');statEl.classList.add('live');
+    tickTimer=setInterval(function(){timerEl.textContent=clock(Date.now()-recStart);},250);
+  }
+  function stopTimer(){
+    clearInterval(tickTimer);tickTimer=null;
+    timerEl.classList.remove('live');statEl.classList.remove('live');
+  }
+  function countdown(){
+    return new Promise(function(res){
+      var n=3;
+      countEl.hidden=false;countEl.textContent=n;
+      countIv=setInterval(function(){
+        n--;
+        if(n<=0){clearInterval(countIv);countIv=null;countEl.hidden=true;res();}
+        else{countEl.textContent=n;}
+      },800);
+    });
+  }
+  function cancelCountdown(){
+    counting=false;countToken++;
+    if(countIv){clearInterval(countIv);countIv=null;}
+    countEl.hidden=true;
+    recBtn.hidden=false;stopBtn.hidden=true;
+    window.__rec.state='idle';
+  }
+  function startRecording(){
+    if(recorder||counting)return;
+    hideMsg();
+    if(!stream){openCamera().then(function(ok){if(ok)startRecording();});return;}
+    var srcStream=stream;
+    if(needsCompose()){
+      try{srcStream=startCompose();}catch(e){srcStream=stream;window.__rec.mode='raw-fallback';}
+    }else{
+      window.__rec.mode='raw';
+    }
+    var r=buildRecorder(srcStream);
+    if(!r){
+      stopCompose();
+      showMsg('Recording not supported','This browser cannot record video from the page. Open it in Chrome on your phone.',false);
+      return;
+    }
+    recorder=r;chunks=[];
+    recorder.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+    recorder.onstop=finishRecording;
+    recorder.onerror=function(e){
+      window.__rec.recError=(e&&e.error&&e.error.name)||'error';
+      recorder=null;stopCompose();stopTimer();stopBtn.hidden=true;recBtn.hidden=false;
+      showMsg('Recording stopped','Chrome reported a recording error. Try again; if it repeats, close other apps using the camera.',true);
+    };
+    applyFormatBeforeStart();
+    recBtn.hidden=true;stopBtn.hidden=false;
+    counting=true;var tok=++countToken;
+    window.__rec.state='counting';
+    countdown().then(function(){
+      if(tok!==countToken||!counting||!recorder)return;
+      counting=false;
+      try{recorder.start(1000);}catch(e){
+        recorder=null;recBtn.hidden=false;stopBtn.hidden=true;
+        showMsg('Recording did not start','Chrome said: '+((e&&e.name)||'error')+'. Tap Record again.',false);
+        return;
+      }
+      startTimer();
+      lockScreen();
+      pos=0;scriptEl.style.transform='translate3d(0,0,0)';
+      secBtns.forEach(function(b){b.classList.remove('on');});
+      setPlaying(true);
+      window.__rec.state='recording';
+    });
+  }
+  function applyFormatBeforeStart(){
+    var m=mime||preferredMime();
+    fmtEl.innerHTML='Will record: <b>'+labelFor(m)+'</b> · keep this page open';
+    window.__rec.mime=m;window.__rec.ext=extFor(m);window.__rec.support=support;
+  }
+  function stopRecording(){
+    if(counting){cancelCountdown();return;}
+    if(!recorder)return;
+    window.__rec.state='stopping';
+    try{recorder.stop();}catch(e){}
+    recorder=null;
+    setTimeout(stopCompose,600);
+    stopTimer();stopBtn.hidden=true;recBtn.hidden=false;
+    setPlaying(false);unlock();
+  }
+  /* ---------- webm duration fix ----------
+     Chrome's recorder writes WebM with no Duration field, so some players and
+     upload forms show a 0:00 file. Insert the real length into Segment > Info.
+     If the rewrite is off in any way, the original file is used instead. */
+  function rdVint(b,off,keepMarker){
+    var first=b[off],len=1,mask=0x80;
+    while(len<=8&&!(first&mask)){mask>>=1;len++;}
+    if(len>8)throw new Error('vint');
+    var val=keepMarker?first:(first&(mask-1));
+    var unknown=!keepMarker&&(first&(mask-1))===(mask-1);
+    for(var i=1;i<len;i++){val=val*256+b[off+i];if(b[off+i]!==0xff)unknown=false;}
+    return {val:val,len:len,unknown:unknown};
+  }
+  function wrVint(n){
+    var len=1;
+    while(len<8&&n>=Math.pow(2,7*len)-1)len++;
+    var out=new Uint8Array(len),v=n;
+    for(var i=len-1;i>=0;i--){out[i]=v&0xff;v=Math.floor(v/256);}
+    out[0]|=(1<<(8-len));
+    return out;
+  }
+  function concatBytes(parts){
+    var n=0,i;for(i=0;i<parts.length;i++)n+=parts[i].length;
+    var out=new Uint8Array(n),o=0;
+    for(i=0;i<parts.length;i++){out.set(parts[i],o);o+=parts[i].length;}
+    return out;
+  }
+  function patchWebm(b,durationMs){
+    if(!(b[0]===0x1a&&b[1]===0x45&&b[2]===0xdf&&b[3]===0xa3))throw new Error('not webm');
+    var off=0;
+    var id=rdVint(b,off,true);off+=id.len;
+    var sz=rdVint(b,off);off+=sz.len;
+    off+=sz.val;
+    var segId=rdVint(b,off,true);off+=segId.len;
+    if(segId.val!==0x18538067)throw new Error('no segment');
+    var segSizeOff=off,segSize=rdVint(b,off);off+=segSize.len;
+    var p=off,infoStart=-1,infoIdLen=0,infoSize=null,infoContentStart=-1;
+    while(p<b.length){
+      var cid=rdVint(b,p,true),csz=rdVint(b,p+cid.len);
+      var cs=p+cid.len+csz.len;
+      if(cid.val===0x1549a966){infoStart=p;infoIdLen=cid.len;infoSize=csz;infoContentStart=cs;break;}
+      if(csz.unknown)break;
+      p=cs+csz.val;
+    }
+    if(infoStart<0)throw new Error('no info');
+    var info=b.subarray(infoContentStart,infoContentStart+infoSize.val);
+    var q=0,hasDur=false,scale=1000000;
+    while(q<info.length){
+      var iid=rdVint(info,q,true),isz=rdVint(info,q+iid.len);
+      if(iid.val===0x4489)hasDur=true;
+      if(iid.val===0x2ad7b1){var v=0;for(var k=0;k<isz.val;k++)v=v*256+info[q+iid.len+isz.len+k];if(v>0)scale=v;}
+      q=q+iid.len+isz.len+isz.val;
+    }
+    if(hasDur)return null;
+    var dur=new Uint8Array(11);
+    dur[0]=0x44;dur[1]=0x89;dur[2]=0x88;
+    new DataView(dur.buffer).setFloat64(3,durationMs*1000000/scale);
+    var newContent=concatBytes([info,dur]);
+    var head=concatBytes([b.subarray(infoStart,infoStart+infoIdLen),wrVint(newContent.length),newContent]);
+    var tail=b.subarray(infoContentStart+infoSize.val);
+    var out=concatBytes([b.subarray(0,infoStart),head,tail]);
+    if(!segSize.unknown){
+      var delta=out.length-b.length;
+      var ns=wrVint(segSize.val+delta);
+      if(ns.length!==segSize.len)throw new Error('segment size vint grows');
+      out.set(ns,segSizeOff);
+    }
+    return out;
+  }
+  function checkPlayable(blob){
+    return new Promise(function(res){
+      var u=URL.createObjectURL(blob),v=document.createElement('video'),done=false;
+      var fin=function(ok){if(done)return;done=true;URL.revokeObjectURL(u);res(ok);};
+      v.preload='metadata';v.muted=true;
+      v.onloadedmetadata=function(){fin(isFinite(v.duration)&&v.duration>0.3);};
+      v.onerror=function(){fin(false);};
+      v.src=u;
+      setTimeout(function(){fin(false);},3000);
+    });
+  }
+
+  function finishRecording(){
+    var type=mime||(chunks[0]&&chunks[0].type)||'video/webm';
+    var raw=new Blob(chunks,{type:type});
+    if(!raw.size){
+      window.__rec.state='idle';
+      showMsg('Nothing was recorded','The file came out empty. Tap Record again.',false);
+      return;
+    }
+    var dur=Date.now()-recStart;
+    var e2=extFor(type);
+    if(type.indexOf('webm')>=0&&raw.arrayBuffer){
+      raw.arrayBuffer().then(function(ab){
+        var fixed=null;
+        try{fixed=patchWebm(new Uint8Array(ab),dur);}catch(e){fixed=null;window.__rec.patchError=String((e&&e.message)||e);}
+        if(!fixed){showResult(raw,type,dur,e2,false);return;}
+        var pb=new Blob([fixed],{type:type});
+        checkPlayable(pb).then(function(ok){
+          window.__rec.durationPatched=ok;
+          showResult(ok?pb:raw,type,dur,e2,ok);
+        });
+      }).catch(function(){showResult(raw,type,dur,e2,false);});
+    }else{
+      showResult(raw,type,dur,e2,false);
+    }
+  }
+  function showResult(blob,type,dur,e2,patched){
+    if(blobUrl)URL.revokeObjectURL(blobUrl);
+    blobUrl=URL.createObjectURL(blob);
+    var name='take-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.'+e2;
+    dlBtn.dataset.name=name;
+    rvid.src=blobUrl;
+    var mb=(blob.size/1048576).toFixed(1);
+    rmeta.textContent=name+'\n'+mb+' MB · '+clock(dur)+' · '+type;
+    rwarn.hidden=true;
+    detectCodec(blob).then(function(codec){
+      var label=labelFor(type,codec);
+      fmtEl.innerHTML='Saved: <b>'+label+'</b>';
+      rmeta.textContent=name+'\n'+mb+' MB · '+clock(dur)+' · '+label;
+      if(type.indexOf('mp4')>=0&&(codec==='VP9'||codec==='VP8')){
+        rwarn.hidden=false;
+        rwarn.textContent='This file has an .mp4 name but the video inside is '+codec+', which many upload forms and some phones will not read. Tell Instinct and it will convert it to a standard MP4.';
+      }else if(e2==='webm'){
+        rwarn.hidden=false;
+        rwarn.textContent='WebM plays in every browser and YouTube accepts it. Some upload forms only take MP4: if a site refuses this file, tell Instinct and it will convert it.';
+      }
+      window.__rec.last={size:blob.size,mime:type,codec:codec,ext:e2,durationMs:dur,name:name,chunks:chunks.length,patched:!!patched};
+    });
+    resultEl.hidden=false;
+    window.__rec.state='stopped';
+  }
+  function download(){
+    if(!blobUrl)return;
+    var a=document.createElement('a');
+    a.href=blobUrl;a.download=dlBtn.dataset.name||('take.'+ext);
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){a.remove();},1500);
+    window.__rec.downloaded=dlBtn.dataset.name;
+  }
+
+  /* ---------- wiring ---------- */
+  window.__rec={state:'idle',mime:'',ext:'',support:{},cameraReady:false,error:'',mirroredPreview:true,last:null,downloaded:null,mode:'',canvasSize:null};
+  probe();
+  if(typeof window.MediaRecorder==='undefined'){
+    fmtEl.textContent='This browser cannot record video';
+    showMsg('Recording not supported','This browser has no MediaRecorder, so the page cannot record. Open it in Chrome on your phone.',false);
+    recBtn.disabled=true;
+  }else if(!preferredMime()){
+    fmtEl.textContent='No recording format available';
+    recBtn.disabled=true;
+  }else{
+    mime=preferredMime();ext=extFor(mime);
+    setFormatLine('Will record: ');
+    window.__rec.mime=mime;window.__rec.ext=ext;window.__rec.support=support;
+  }
+
+  recBtn.onclick=function(){startRecording();};
+  stopBtn.onclick=function(){stopRecording();};
+  playBtn.onclick=function(){setPlaying(!playing);};
+  document.getElementById('slower').onclick=function(){setMult(mult-0.2);};
+  document.getElementById('faster').onclick=function(){setMult(mult+0.2);};
+  document.getElementById('flip').onclick=function(){
+    if(recorder||counting)return;
+    facing=(facing==='user')?'environment':'user';
+    openCamera();
+  };
+  document.getElementById('flip').oncontextmenu=function(e){e.preventDefault();mirror=!mirror;applyMirror();};
+  retryBtn.onclick=function(){openCamera();};
+  dlBtn.onclick=download;
+  againBtn.onclick=function(){
+    resultEl.hidden=true;rwarn.hidden=true;
+    if(rvid.src)rvid.removeAttribute('src');
+    timerEl.textContent='00:00';
+    setFormatLine('Will record: ');
+    window.__rec.state='idle';
+  };
+  secBtns.forEach(function(b){b.onclick=function(){goTo(+b.dataset.i);};});
+  strip.addEventListener('click',function(){setPlaying(!playing);});
+  document.addEventListener('keydown',function(e){
+    if(e.code==='Space'){e.preventDefault();setPlaying(!playing);}
+    else if(e.key==='ArrowUp'){setMult(mult+0.2);e.preventDefault();}
+    else if(e.key==='ArrowDown'){setMult(mult-0.2);e.preventDefault();}
+  });
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible'&&(playing||recorder))lockScreen();
+  });
+  setMult(1);
+  applyMirror();
+  openCamera();
+})();
+</script>
+</body>
+</html>
