@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Teleprompter</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overscroll-behavior:none}
+#stage{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;user-select:none;-webkit-user-select:none}
+#stage::-webkit-scrollbar{display:none}
+#script{padding:30vh 6vw 70vh;max-width:860px;margin:0 auto;font-size:clamp(26px,7.2vw,58px);line-height:1.45;font-weight:600;letter-spacing:.2px}
+#script.mirror{transform:scaleX(-1)}
+h2{font-size:.58em;letter-spacing:.16em;text-transform:uppercase;color:#5ee0c0;margin:1.5em 0 .45em;font-weight:700}
+h2:first-child{margin-top:0}
+p{margin:0 0 .85em}
+#line{position:fixed;left:0;right:0;top:30%;height:2px;background:rgba(94,224,192,.35);pointer-events:none}
+#hud{position:fixed;left:0;right:0;bottom:0;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(10,10,12,.95);border-top:1px solid #26262b;display:flex;flex-direction:column;gap:6px}
+.row{display:flex;gap:6px;align-items:center}
+button{flex:1;min-height:44px;border:1px solid #34343c;background:#1a1a20;color:#fff;border-radius:10px;font-size:15px;font-weight:600;font-family:inherit;padding:0 6px;touch-action:manipulation}
+button:active{background:#2c2c35}
+button.on{background:#0f6b57;border-color:#1a9b7e;color:#eafff9}
+#play{flex:1.5}
+#sections button{font-size:12px;line-height:1.15;min-height:40px;padding:2px 4px}
+#spd{flex:1.1;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div id="stage"><div id="script">
+<h2>Who I am</h2>
+<p>Hi. My name is Ezzat El Sayed. I live in Tripoli, in Lebanon. I'm a self-taught designer, developer and content creator, and I've been building my own projects for the last year.</p>
+
+<h2>What I built</h2>
+<p>My main project is a YouTube channel called Maths Bila 3o2de. It means maths without a complex. I teach maths for the Lebanese baccalaureate. I write every lesson, I record the voice, I edit the video, and I design all the graphics. There are more than sixty videos on the channel now, and they go up every day.</p>
+<p>I also built a web platform for the same students. It's called Maths Bac. A student opens it, picks a lesson, and an AI tutor answers their questions step by step. I built the front end, the back end and the AI part myself.</p>
+<p>And under my design name, By Ezzat, I do motion design and branding for small businesses. Logos, social posts, and short videos.</p>
+
+<h2>How I work</h2>
+<p>Everything I do is remote, and nobody manages me. I plan my own week. I set my own deadlines, and I keep them. I've been doing that for a year now, and it's the part I'm most comfortable with.</p>
+<p>The office work you're hiring for is the same thing. You get a list of tasks. You organise them, you follow up, and you keep the records clean. I already do that for my own projects every day: invoices, client files, reports, spreadsheets.</p>
+<p>My English isn't perfect. But I write and speak clearly, and I'm used to working with people in other countries and other time zones.</p>
+
+<h2>Tools and close</h2>
+<p>I work in Adobe Illustrator, After Effects, Figma and Android Studio. I taught myself all of them, so I learn new tools fast.</p>
+<p>I'm looking for a long-term remote role where I can be reliable and grow. I can start immediately, and I'm happy to work the shift you need. Thank you for your time.</p>
+</div></div>
+<div id="line"></div>
+<div id="hud">
+  <div class="row" id="sections">
+    <button data-i="0">1 · Who I am</button>
+    <button data-i="1">2 · What I built</button>
+    <button data-i="2">3 · How I work</button>
+    <button data-i="3">4 · Tools</button>
+  </div>
+  <div class="row">
+    <button id="play">▶ Play</button>
+    <button id="restart">⟲ Restart</button>
+    <button id="mirror">⇄ Mirror</button>
+  </div>
+  <div class="row">
+    <button id="slower">− Speed</button>
+    <button id="spd">1.0×</button>
+    <button id="faster">+ Speed</button>
+  </div>
+</div>
+<script>
+(function(){
+  var stage=document.getElementById('stage'),scriptEl=document.getElementById('script');
+  var playBtn=document.getElementById('play'),spdBtn=document.getElementById('spd');
+  var heads=[].slice.call(document.querySelectorAll('#script h2'));
+  var secBtns=[].slice.call(document.querySelectorAll('#sections button'));
+  var BASE=22,mult=1,playing=false,last=0,raf=null,wl=null;
+  function lineOffset(){return stage.clientHeight*0.30;}
+  function setPlaying(v){
+    playing=v;
+    playBtn.textContent=v?'❚❚ Pause':'▶ Play';
+    playBtn.classList.toggle('on',v);
+    last=0;
+    if(v){requestAnimationFrame(tick);lockScreen();}else{if(raf)cancelAnimationFrame(raf);raf=null;unlock();}
+  }
+  function tick(t){
+    if(!playing)return;
+    if(!last)last=t;
+    var dt=Math.min((t-last)/1000,0.1);last=t;
+    stage.scrollTop+=BASE*mult*dt;
+    if(stage.scrollTop+stage.clientHeight>=stage.scrollHeight-2){setPlaying(false);return;}
+    raf=requestAnimationFrame(tick);
+  }
+  function setMult(m){
+    mult=Math.max(0.4,Math.min(3,Math.round(m*10)/10));
+    spdBtn.textContent=mult.toFixed(1)+'×';
+  }
+  function lockScreen(){try{if('wakeLock'in navigator)navigator.wakeLock.request('screen').then(function(s){wl=s;}).catch(function(){});}catch(e){}}
+  function unlock(){try{if(wl){wl.release();wl=null;}}catch(e){}}
+  function goTo(i){
+    var el=heads[i];if(!el)return;
+    setPlaying(false);
+    stage.scrollTop=el.offsetTop-lineOffset();
+    secBtns.forEach(function(b,j){b.classList.toggle('on',j===i);});
+  }
+  playBtn.onclick=function(){setPlaying(!playing);};
+  document.getElementById('restart').onclick=function(){setPlaying(false);stage.scrollTop=0;secBtns.forEach(function(b){b.classList.remove('on');});};
+  document.getElementById('mirror').onclick=function(){scriptEl.classList.toggle('mirror');this.classList.toggle('on',scriptEl.classList.contains('mirror'));};
+  document.getElementById('slower').onclick=function(){setMult(mult-0.2);};
+  document.getElementById('faster').onclick=function(){setMult(mult+0.2);};
+  secBtns.forEach(function(b){b.onclick=function(){goTo(+b.dataset.i);};});
+  stage.addEventListener('click',function(){setPlaying(!playing);});
+  document.addEventListener('keydown',function(e){
+    if(e.code==='Space'){e.preventDefault();setPlaying(!playing);}
+    else if(e.key==='r'||e.key==='R'){stage.scrollTop=0;setPlaying(false);}
+    else if(e.key==='m'||e.key==='M'){document.getElementById('mirror').click();}
+    else if(e.key==='ArrowUp'){setMult(mult+0.2);e.preventDefault();}
+    else if(e.key==='ArrowDown'){setMult(mult-0.2);e.preventDefault();}
+  });
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&playing)lockScreen();});
+  setMult(1);
+})();
+</script>
+</body>
+</html>
