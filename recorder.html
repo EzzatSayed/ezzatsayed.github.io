@@ -188,10 +188,25 @@ button:disabled{opacity:.4}
     for(var i=0;i<CANDIDATES.length;i++){if(support[CANDIDATES[i]])return CANDIDATES[i];}
     return '';
   }
+  /* isTypeSupported can answer yes for a type the recorder then refuses, so the
+     only answer that counts is a MediaRecorder that actually constructs. */
+  function resolveFormat(src){
+    if(!src||typeof window.MediaRecorder==='undefined')return '';
+    for(var i=0;i<CANDIDATES.length;i++){
+      var t=CANDIDATES[i];
+      if(!support[t])continue;
+      try{
+        var r=new MediaRecorder(src,{mimeType:t,videoBitsPerSecond:3000000,audioBitsPerSecond:128000});
+        if(r&&r.state){mime=t;return t;}
+      }catch(e){support[t]=false;}
+    }
+    mime='';
+    return '';
+  }
   function labelFor(m,codec){
     var vp=(codec||'').toUpperCase();
     if(m.indexOf('mp4')>=0){
-      if(vp==='H.264'||vp==='AVC')return 'MP4 · H.264 + AAC';
+      if(vp==='H.264'||vp==='AVC'||(!codec&&m.indexOf('avc1')>=0))return 'MP4 · H.264 + AAC';
       if(vp==='VP9'||vp==='VP8')return 'MP4 · '+(codec)+' (non-standard inside MP4)';
       return 'MP4';
     }
@@ -219,25 +234,25 @@ button:disabled{opacity:.4}
     try{var r2=new MediaRecorder(src);mime=r2.mimeType||'';return r2;}catch(e){return null;}
   }
   function extFor(m){return m.indexOf('mp4')>=0?'mp4':'webm';}
+  function codecFromBytes(b){
+    var s='';
+    for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);
+    var has=function(t){return s.indexOf(t)>=0;};
+    if(has('avc1')||has('avc3'))return 'H.264';
+    if(has('V_VP9')||has('vp09'))return 'VP9';
+    if(has('V_VP8')||has('vp08'))return 'VP8';
+    if(has('V_AV1')||has('av01'))return 'AV1';
+    return '';
+  }
   function detectCodec(blob){
+    /* MP4 keeps its index at the end of a live recording, so look at both ends */
     return blob.slice(0,262144).arrayBuffer().then(function(ab){
-      var b=new Uint8Array(ab),s='';
-      for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);
-      var has=function(t){return s.indexOf(t)>=0;};
-      if(has('ftyp')){
-        if(has('avc1')||has('avc3'))return 'H.264';
-        if(has('vp09'))return 'VP9';
-        if(has('vp08'))return 'VP8';
-        if(has('av01'))return 'AV1';
-        return 'unknown';
-      }
-      if(has('webm')||has('matroska')){
-        if(has('V_VP9'))return 'VP9';
-        if(has('V_VP8'))return 'VP8';
-        if(has('V_AV1'))return 'AV1';
-        return 'unknown';
-      }
-      return 'unknown';
+      var c=codecFromBytes(new Uint8Array(ab));
+      if(c)return c;
+      var start=Math.max(0,blob.size-262144);
+      return blob.slice(start,blob.size).arrayBuffer().then(function(ab2){
+        return codecFromBytes(new Uint8Array(ab2))||'unknown';
+      });
     });
   }
 
@@ -312,7 +327,11 @@ button:disabled{opacity:.4}
       if(v){v.onended=function(){if(recorder)stopRecording();};}
       window.__rec.stream=describeStream(s);
       window.__rec.cameraReady=true;
-      recBtn.disabled=!(preferredMime()!=='');
+      resolveFormat(s);
+      ext=extFor(mime||'video/webm');
+      setFormatLine('Will record: ');
+      window.__rec.mime=mime;window.__rec.ext=ext;window.__rec.support=support;
+      recBtn.disabled=(mime==='');
       return true;
     }).catch(function(err){
       window.__rec.cameraReady=false;
@@ -619,9 +638,8 @@ button:disabled{opacity:.4}
     fmtEl.textContent='No recording format available';
     recBtn.disabled=true;
   }else{
-    mime=preferredMime();ext=extFor(mime);
-    setFormatLine('Will record: ');
-    window.__rec.mime=mime;window.__rec.ext=ext;window.__rec.support=support;
+    fmtEl.textContent='Checking the recording format…';
+    window.__rec.support=support;
   }
 
   recBtn.onclick=function(){startRecording();};
