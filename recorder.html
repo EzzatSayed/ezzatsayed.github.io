@@ -573,7 +573,13 @@ button:disabled{opacity:.4}
     var raw=new Blob(chunks,{type:type});
     if(!raw.size){
       window.__rec.state='idle';
-      showMsg('Nothing was recorded','The file came out empty. Tap Record again.',false);
+      if(window.__rec.mode==='canvas'&&!window.__rec.forceRaw){
+        /* the cropped path got no frames: fall back to the camera track itself */
+        window.__rec.forceRaw=true;
+        showMsg('Nothing was recorded','The camera gave the page no frames that way. Tap Record again: this time it records the camera directly.',false);
+      }else{
+        showMsg('Nothing was recorded','The file came out empty. Tap Record again.',false);
+      }
       return;
     }
     var dur=Date.now()-recStart;
