@@ -80,23 +80,21 @@ button:disabled{opacity:.4}
 <div id="strip">
   <div id="script">
     <h2>Who I am</h2>
-    <p>Hi. My name is Ezzat El Sayed. I live in Tripoli, in Lebanon. I'm a self-taught designer, developer and content creator, and I've been building my own projects for the last year.</p>
+    <p>Hi. My name is Ezzat El Sayed. I live in Tripoli, in Lebanon. I am a self-taught designer, developer and content creator.</p>
 
-    <h2>What I built</h2>
-    <p>My main project is a YouTube channel called Maths Bila 3o2de. It means maths without a complex. I teach maths for the Lebanese baccalaureate. I write every lesson, I record the voice, I edit the video, and I design all the graphics. There are more than sixty videos on the channel now, and they go up every day.</p>
-    <p>I also built a web platform for the same students. It's called Maths Bac. A student opens it, picks a lesson, and an AI tutor answers their questions step by step. I built the front end, the back end and the AI part myself.</p>
-    <p>And under my design name, By Ezzat, I do motion design and branding for small businesses. Logos, social posts, and short videos.</p>
+    <h2>Why this industry</h2>
+    <p>For the last year I have been running my own work online: a YouTube channel where I teach maths for the Lebanese baccalaureate, a web platform for the same students, and a small design service for businesses. Everything I do is online, and I have learned what makes an online business work: good content, clean processes, and fast follow-up. Coalition works in digital marketing, so this is the world I already live in every day.</p>
 
-    <h2>How I work</h2>
-    <p>Everything I do is remote, and nobody manages me. I plan my own week. I set my own deadlines, and I keep them. I've been doing that for a year now, and it's the part I'm most comfortable with.</p>
-    <p>The office work you're hiring for is the same thing. You get a list of tasks. You organise them, you follow up, and you keep the records clean. I already do that for my own projects every day: invoices, client files, reports, spreadsheets.</p>
-    <p>My English isn't perfect. But I write and speak clearly, and I'm used to working with people in other countries and other time zones.</p>
+    <h2>What excites me about this position</h2>
+    <p>What excites me most is the operations side. An agency runs on details: tasks, reports, invoices, client files, deadlines. That is the work I enjoy, and it is what I already do for myself. And it is a remote role with a real team, which is how I have worked for a year.</p>
 
-    <h2>Tools</h2>
-    <p>I work in Adobe Illustrator, After Effects, Figma and Android Studio. I taught myself all of them, so I learn new tools fast.</p>
+    <h2>Three reasons to hire me</h2>
+    <p>First, I build and ship products alone. My channel and my platform are my own work, from the idea to the design to the code. I do not need someone to tell me every step.</p>
+    <p>Second, I already do this office work. I organise my tasks, I follow up, I keep invoices, files and reports, and I set my own deadlines and keep them.</p>
+    <p>Third, I am reliable and I am here for the long term. I work in Arabic and English every day, I am used to other time zones, and I can start immediately.</p>
 
     <h2>Close</h2>
-    <p>I'm looking for a long-term remote role where I can be reliable and grow. I can start immediately, and I'm happy to work the shift you need. Thank you for your time.</p>
+    <p>Thank you for your time, and I hope we speak soon.</p>
   </div>
 </div>
 <div class="tick" id="tickL"></div>
@@ -112,9 +110,9 @@ button:disabled{opacity:.4}
 <div id="hud">
   <div class="row" id="sections">
     <button data-i="0">1 · Who I am</button>
-    <button data-i="1">2 · What I built</button>
-    <button data-i="2">3 · How I work</button>
-    <button data-i="3">4 · Tools</button>
+    <button data-i="1">2 · Why this industry</button>
+    <button data-i="2">3 · What excites me</button>
+    <button data-i="3">4 · Three reasons</button>
     <button data-i="4">5 · Close</button>
   </div>
   <div class="row">
@@ -599,10 +597,15 @@ button:disabled{opacity:.4}
       showResult(raw,type,dur,e2,false);
     }
   }
+  /* file name: date and time in the phone's own clock, so a take is easy to find */
+  function stamp(){
+    var d=new Date();
+    return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())+'-'+two(d.getHours())+two(d.getMinutes())+two(d.getSeconds());
+  }
   function showResult(blob,type,dur,e2,patched){
     if(blobUrl)URL.revokeObjectURL(blobUrl);
     blobUrl=URL.createObjectURL(blob);
-    var name='take-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.'+e2;
+    var name='take-'+stamp()+'.'+e2;
     dlBtn.dataset.name=name;
     rvid.src=blobUrl;
     var mb=(blob.size/1048576).toFixed(1);
@@ -623,6 +626,17 @@ button:disabled{opacity:.4}
     });
     resultEl.hidden=false;
     window.__rec.state='stopped';
+    autoSave();
+  }
+  /* ---------- save to the phone by itself ----------
+     He wants the file on his phone without a second tap, so the download is
+     started from the Stop tap itself, as soon as the finished blob exists, so
+     the browser still sees it as the user's own action. The Download button
+     stays as the fallback for a browser that blocks an automatic download. */
+  function autoSave(){
+    if(!blobUrl)return;
+    window.__rec.autoSaveCount=(window.__rec.autoSaveCount||0)+1;
+    try{download();}catch(e){window.__rec.autoSaveError=String((e&&e.message)||e);}
   }
   function download(){
     if(!blobUrl)return;
